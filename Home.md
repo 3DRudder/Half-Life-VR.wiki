@@ -71,6 +71,22 @@ void VRHelper::Update3dRudder(double time)
 		}
 	}
 }
+...
+void VRHelper::UpdateGunPosition(struct ref_params_s* pparams)
+{
+	// Transform the position of controller with the rotation of 3dRudder
+	Vector controllerFromPlayer;
+	float angle = DEG2RAD * -vrangle;
+	controllerFromPlayer.x = (originInRelativeHLSpace.x * cos(angle)) - (originInRelativeHLSpace.y * sin(angle));
+	controllerFromPlayer.y = (originInRelativeHLSpace.x * sin(angle)) + (originInRelativeHLSpace.y * cos(angle));
+	controllerFromPlayer.z = originInRelativeHLSpace.z;
+	// apply new position
+	Vector originInHLSpace = clientGroundPosition + controllerFromPlayer;
+	...
+	viewent->angles = GetHLAnglesFromVRMatrix(controllerAbsoluteTrackingMatrix);
+	// apply new rotation
+	viewent->angles.y -= vrangle;
+}
 ```
 * vr_renderer.cpp
 ```cpp
